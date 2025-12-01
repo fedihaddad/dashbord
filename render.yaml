@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: smart-irrigation-backend
+    env: docker
+    plan: free
+    branch: main
+    dockerfilePath: backend/Dockerfile
+    # build/start commands are handled by the Dockerfile
+    buildCommand: ''
+    startCommand: ''
