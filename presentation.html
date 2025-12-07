@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Irrigation Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+        
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .fullscreen-btn {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 10px 20px;
+            background: #16a34a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            z-index: 9999;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .fullscreen-btn:hover {
+            background: #15803d;
+        }
+    </style>
+</head>
+<body>
+    <button class="fullscreen-btn" onclick="goFullscreen()">📺 Fullscreen (F11)</button>
+    <iframe src="http://localhost:8081" allowfullscreen></iframe>
+    
+    <script>
+        function goFullscreen() {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            } else if (document.documentElement.webkitRequestFullscreen) {
+                document.documentElement.webkitRequestFullscreen();
+            }
+        }
+        
+        // Auto-hide button after 3 seconds
+        setTimeout(() => {
+            document.querySelector('.fullscreen-btn').style.display = 'none';
+        }, 3000);
+        
+        // Press F11 for fullscreen
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'F11') {
+                e.preventDefault();
+                goFullscreen();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Modal, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Modal, ActivityIndicator, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Gradients, Spacing, BorderRadius, FontSizes, FontWeights, Shadows } from '../constants/theme';
@@ -42,34 +42,51 @@ export default function WaterPumpControl({ isRunning, onToggle, disabled = false
         setPendingAction(null);
     };
 
+    const buttonGlow = isRunning ? Shadows.neonPink : Shadows.neonGreen;
+
     return (
         <>
             <TouchableOpacity
                 onPress={handlePress}
                 disabled={disabled || loading}
-                activeOpacity={0.8}
+                activeOpacity={0.9}
             >
-                <View
-                    style={[styles.button, Shadows.lg, disabled && styles.disabled, { backgroundColor: isRunning ? Colors.danger : Colors.primary }]}
+                <LinearGradient
+                    colors={isRunning ? ['#ff0044', '#cc0033'] : ['#00ff88', '#00cc6a']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={[
+                        styles.button,
+                        buttonGlow,
+                        disabled && styles.disabled,
+                        { borderWidth: 2, borderColor: isRunning ? Colors.critical : Colors.neonGreen }
+                    ]}
                 >
-                    {loading ? (
-                        <ActivityIndicator size="large" color={Colors.white} />
-                    ) : (
-                        <>
-                            <Ionicons
-                                name={isRunning ? 'stop-circle' : 'play-circle'}
-                                size={48}
-                                color={Colors.white}
-                            />
-                            <Text style={styles.buttonText}>
-                                {isRunning ? 'STOP WATER' : 'START WATER'}
-                            </Text>
-                            <Text style={styles.statusText}>
-                                {isRunning ? 'Pump is running' : 'Pump is stopped'}
-                            </Text>
-                        </>
-                    )}
-                </View>
+                    <View style={styles.glassEffect}>
+                        {loading ? (
+                            <ActivityIndicator size="large" color={Colors.white} />
+                        ) : (
+                            <>
+                                <View style={[styles.iconPulse, { backgroundColor: `${Colors.white}20` }]}>
+                                    <Ionicons
+                                        name={isRunning ? 'stop-circle' : 'play-circle'}
+                                        size={64}
+                                        color={Colors.white}
+                                    />
+                                </View>
+                                <Text style={styles.buttonText}>
+                                    {isRunning ? 'STOP IRRIGATION' : 'START IRRIGATION'}
+                                </Text>
+                                <View style={[styles.statusBadge, { backgroundColor: `${Colors.white}20` }]}>
+                                    <View style={[styles.statusDot, { backgroundColor: isRunning ? Colors.white : Colors.neonGreen }]} />
+                                    <Text style={styles.statusText}>
+                                        {isRunning ? 'System Active' : 'System Ready'}
+                                    </Text>
+                                </View>
+                            </>
+                        )}
+                    </View>
+                </LinearGradient>
             </TouchableOpacity>
 
             <Modal
@@ -79,40 +96,46 @@ export default function WaterPumpControl({ isRunning, onToggle, disabled = false
                 onRequestClose={handleCancel}
             >
                 <View style={styles.modalOverlay}>
-                    <View style={styles.modalContent}>
-                        <Ionicons
-                            name="warning"
-                            size={48}
-                            color={pendingAction === 'start' ? Colors.primary : Colors.danger}
-                            style={styles.modalIcon}
-                        />
-                        <Text style={styles.modalTitle}>Confirm Action</Text>
-                        <Text style={styles.modalMessage}>
-                            Are you sure you want to {pendingAction} the water pump?
-                        </Text>
+                    <View style={[styles.modalContent, { borderWidth: 1.5, borderColor: pendingAction === 'start' ? Colors.neonGreen : Colors.critical }]}>
+                        <LinearGradient
+                            colors={['rgba(255, 255, 255, 0.05)', 'rgba(255, 255, 255, 0.02)']}
+                            style={styles.modalGlass}
+                        >
+                            <View style={[styles.modalIconContainer, { backgroundColor: pendingAction === 'start' ? `${Colors.neonGreen}30` : `${Colors.critical}30` }]}>
+                                <Ionicons
+                                    name="alert-circle"
+                                    size={48}
+                                    color={pendingAction === 'start' ? Colors.neonGreen : Colors.critical}
+                                />
+                            </View>
+                            <Text style={styles.modalTitle}>Confirm Action</Text>
+                            <Text style={styles.modalMessage}>
+                                Are you sure you want to {pendingAction} the irrigation system?
+                            </Text>
 
-                        <View style={styles.modalButtons}>
-                            <TouchableOpacity
-                                onPress={handleCancel}
-                                style={[styles.modalButton, styles.cancelButton]}
-                            >
-                                <Text style={styles.cancelButtonText}>Cancel</Text>
-                            </TouchableOpacity>
-
-                            <TouchableOpacity
-                                onPress={handleConfirm}
-                                style={[styles.modalButton, styles.confirmButton, styles.modalButtonLast]}
-                            >
-                                <LinearGradient
-                                    colors={pendingAction === 'start' ? Gradients.primary : Gradients.danger}
-                                    start={{ x: 0, y: 0 }}
-                                    end={{ x: 1, y: 1 }}
-                                    style={styles.confirmButtonGradient}
+                            <View style={styles.modalButtons}>
+                                <TouchableOpacity
+                                    onPress={handleCancel}
+                                    style={[styles.modalButton, styles.cancelButton]}
                                 >
-                                    <Text style={styles.confirmButtonText}>Confirm</Text>
-                                </LinearGradient>
-                            </TouchableOpacity>
-                        </View>
+                                    <Text style={styles.cancelButtonText}>Cancel</Text>
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
+                                    onPress={handleConfirm}
+                                    style={[styles.modalButton, styles.confirmButton, styles.modalButtonLast]}
+                                >
+                                    <LinearGradient
+                                        colors={pendingAction === 'start' ? ['#00ff88', '#00cc6a'] : ['#ff0044', '#cc0033']}
+                                        start={{ x: 0, y: 0 }}
+                                        end={{ x: 1, y: 1 }}
+                                        style={styles.confirmButtonGradient}
+                                    >
+                                        <Text style={styles.confirmButtonText}>Confirm</Text>
+                                    </LinearGradient>
+                                </TouchableOpacity>
+                            </View>
+                        </LinearGradient>
                     </View>
                 </View>
             </Modal>
@@ -123,43 +146,85 @@ export default function WaterPumpControl({ isRunning, onToggle, disabled = false
 const styles = StyleSheet.create({
     button: {
         borderRadius: BorderRadius.xl,
+        minHeight: 220,
+        overflow: 'hidden',
+    },
+    glassEffect: {
         padding: Spacing.xxl,
         alignItems: 'center',
         justifyContent: 'center',
-        minHeight: 200,
     },
     disabled: {
         opacity: 0.5,
+    },
+    iconPulse: {
+        width: 100,
+        height: 100,
+        borderRadius: BorderRadius.full,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: Spacing.md,
     },
     buttonText: {
         fontSize: FontSizes.xxl,
         fontWeight: FontWeights.bold,
         color: Colors.white,
+        textTransform: 'uppercase',
+        letterSpacing: 1,
         marginTop: Spacing.md,
     },
+    statusBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.sm,
+        borderRadius: BorderRadius.full,
+        marginTop: Spacing.md,
+    },
+    statusDot: {
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        marginRight: Spacing.xs,
+    },
     statusText: {
-        fontSize: FontSizes.md,
-        fontWeight: FontWeights.medium,
+        fontSize: FontSizes.sm,
+        fontWeight: FontWeights.semibold,
         color: Colors.white,
-        opacity: 0.9,
-        marginTop: Spacing.xs,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
     },
     modalOverlay: {
         flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+        backgroundColor: 'rgba(0, 0, 0, 0.85)',
         justifyContent: 'center',
         alignItems: 'center',
         padding: Spacing.xl,
     },
     modalContent: {
-        backgroundColor: Colors.cardBackground,
+        backgroundColor: Colors.glass,
         borderRadius: BorderRadius.xl,
-        padding: Spacing.xl,
         width: '100%',
         maxWidth: 400,
-        ...Shadows.lg,
+        overflow: 'hidden',
+        ...Platform.select({
+            web: {
+                boxShadow: '0 4px 6px rgba(0, 0, 0, 0.3)',
+            },
+            default: {
+                ...Shadows.lg,
+            },
+        }),
     },
-    modalIcon: {
+    modalGlass: {
+        padding: Spacing.xl,
+    },
+    modalIconContainer: {
+        width: 80,
+        height: 80,
+        borderRadius: BorderRadius.full,
+        alignItems: 'center',
+        justifyContent: 'center',
         alignSelf: 'center',
         marginBottom: Spacing.md,
     },
@@ -175,13 +240,14 @@ const styles = StyleSheet.create({
         color: Colors.textSecondary,
         textAlign: 'center',
         marginBottom: Spacing.xl,
+        lineHeight: 22,
     },
     modalButtons: {
         flexDirection: 'row',
     },
     modalButton: {
         flex: 1,
-        borderRadius: BorderRadius.md,
+        borderRadius: BorderRadius.lg,
         overflow: 'hidden',
         marginRight: Spacing.md,
     },
@@ -189,12 +255,14 @@ const styles = StyleSheet.create({
         marginRight: 0,
     },
     cancelButton: {
-        backgroundColor: Colors.surface,
+        backgroundColor: Colors.glassLight,
         padding: Spacing.md,
+        borderWidth: 1,
+        borderColor: Colors.glassBorder,
     },
     cancelButtonText: {
         fontSize: FontSizes.md,
-        fontWeight: FontWeights.semibold,
+        fontWeight: FontWeights.bold,
         color: Colors.text,
         textAlign: 'center',
     },
@@ -206,7 +274,7 @@ const styles = StyleSheet.create({
     },
     confirmButtonText: {
         fontSize: FontSizes.md,
-        fontWeight: FontWeights.semibold,
+        fontWeight: FontWeights.bold,
         color: Colors.white,
         textAlign: 'center',
     },

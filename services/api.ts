@@ -2,6 +2,9 @@ import axios from 'axios';
 import { API_CONFIG, SENSOR_THRESHOLDS } from '../constants/config';
 import type { SensorData, PumpStatus, PumpControlRequest, ApiResponse } from '../types';
 
+// Export API URL for use in other services
+export const API_URL = API_CONFIG.BASE_URL;
+
 // Create axios instance
 export const api = axios.create({
     baseURL: API_CONFIG.BASE_URL,

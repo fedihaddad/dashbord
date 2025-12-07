@@ -25,82 +25,152 @@ export default function SensorCard({
         switch (status) {
             case 'critical':
             case 'low':
-                return Colors.danger;
+                return Colors.critical;
             case 'warning':
             case 'high':
                 return Colors.warning;
             default:
-                return Colors.success;
+                return Colors.healthy;
         }
     };
 
-    const defaultGradient = gradient || [Colors.cardBackground, Colors.surface] as const;
+    const getStatusGlow = () => {
+        switch (status) {
+            case 'critical':
+            case 'low':
+                return Shadows.neonPink;
+            case 'warning':
+            case 'high':
+                return {
+                    shadowColor: Colors.warning,
+                    shadowOffset: { width: 0, height: 0 },
+                    shadowOpacity: 0.5,
+                    shadowRadius: 6,
+                    elevation: 6,
+                };
+            default:
+                return Shadows.neonGreen;
+        }
+    };
+
+    const getIconColor = () => {
+        switch (status) {
+            case 'critical':
+            case 'low':
+                return Colors.critical;
+            case 'warning':
+            case 'high':
+                return Colors.warning;
+            default:
+                return Colors.neonGreen;
+        }
+    };
+
+    const statusColor = getStatusColor();
 
     return (
         <View
-            style={[styles.card, Shadows.md, { backgroundColor: Colors.cardBackground }]}
+            style={[
+                styles.card,
+                Shadows.lg,
+                {
+                    backgroundColor: Colors.glass,
+                    borderWidth: 1.5,
+                    borderColor: statusColor,
+                },
+                getStatusGlow(),
+            ]}
         >
-            <View style={styles.header}>
-                <Ionicons name={icon} size={24} color={Colors.textSecondary} />
-                <Text style={styles.title}>{title}</Text>
-            </View>
+            <LinearGradient
+                colors={['rgba(255, 255, 255, 0.05)', 'rgba(255, 255, 255, 0.02)']}
+                style={styles.glassOverlay}
+            >
+                <View style={styles.header}>
+                    <View style={[styles.iconContainer, { backgroundColor: `${getIconColor()}20` }]}>
+                        <Ionicons name={icon} size={24} color={getIconColor()} />
+                    </View>
+                    <Text style={styles.title}>{title}</Text>
+                </View>
 
-            <View style={styles.content}>
-                <Text style={styles.value}>{value}</Text>
-                <Text style={styles.unit}>{unit}</Text>
-            </View>
+                <View style={styles.content}>
+                    <Text style={[styles.value, { color: statusColor }]}>{value}</Text>
+                    <Text style={styles.unit}>{unit}</Text>
+                </View>
 
-            <View style={[styles.statusIndicator, { backgroundColor: getStatusColor() }]}>
-                <Text style={styles.statusText}>
-                    {status === 'normal' ? '✓ Normal' : status.toUpperCase()}
-                </Text>
-            </View>
+                <View style={[styles.statusIndicator, { backgroundColor: `${statusColor}30`, borderColor: statusColor }]}>
+                    <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+                    <Text style={[styles.statusText, { color: statusColor }]}>
+                        {status === 'normal' ? 'Optimal' : status.charAt(0).toUpperCase() + status.slice(1)}
+                    </Text>
+                </View>
+            </LinearGradient>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     card: {
-        borderRadius: BorderRadius.lg,
-        padding: Spacing.lg,
+        borderRadius: BorderRadius.xl,
         marginBottom: Spacing.md,
+        overflow: 'hidden',
+    },
+    glassOverlay: {
+        padding: Spacing.lg,
     },
     header: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: Spacing.md,
+        marginBottom: Spacing.lg,
+    },
+    iconContainer: {
+        width: 44,
+        height: 44,
+        borderRadius: BorderRadius.md,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: Spacing.sm,
     },
     title: {
         fontSize: FontSizes.md,
-        fontWeight: FontWeights.medium,
-        color: Colors.textSecondary,
-        marginLeft: Spacing.sm,
+        fontWeight: FontWeights.semibold,
+        color: Colors.text,
+        flex: 1,
     },
     content: {
         flexDirection: 'row',
         alignItems: 'baseline',
-        marginBottom: Spacing.md,
+        marginBottom: Spacing.lg,
     },
     value: {
-        fontSize: FontSizes.xxxl,
+        fontSize: FontSizes.xxxl + 8,
         fontWeight: FontWeights.bold,
-        color: Colors.text,
+        letterSpacing: -1,
     },
     unit: {
-        fontSize: FontSizes.lg,
+        fontSize: FontSizes.xl,
         fontWeight: FontWeights.medium,
         color: Colors.textSecondary,
         marginLeft: Spacing.sm,
     },
     statusIndicator: {
+        flexDirection: 'row',
+        alignItems: 'center',
         paddingHorizontal: Spacing.md,
-        paddingVertical: Spacing.xs,
+        paddingVertical: Spacing.sm,
         borderRadius: BorderRadius.full,
         alignSelf: 'flex-start',
+        borderWidth: 1,
+    },
+    statusDot: {
+        width: 6,
+        height: 6,
+        borderRadius: 3,
+        marginRight: Spacing.xs,
     },
     statusText: {
         fontSize: FontSizes.xs,
-        fontWeight: FontWeights.semibold,
-        color: Colors.white,
+        fontWeight: FontWeights.bold,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
     },
 });

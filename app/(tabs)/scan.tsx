@@ -3,10 +3,12 @@ import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, Alert, Act
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { Colors, Gradients, Spacing, BorderRadius, FontSizes, FontWeights, Shadows } from '../../constants/theme';
+import { useTheme } from '../../constants/themeContext';
+import { Spacing, BorderRadius, FontSizes, FontWeights, Shadows } from '../../constants/theme';
 import { analyzeImage, analyzeSample } from '../../services/api';
 
 export default function ScanScreen() {
+    const { colors } = useTheme();
     const [image, setImage] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState<any | null>(null);
@@ -70,7 +72,7 @@ export default function ScanScreen() {
         try {
             const analysisResult = await analyzeSample();
             setResult(analysisResult);
-        } catch (error) {
+        } catch (error: any) {
             Alert.alert('Error', error?.message || 'Failed to analyze sample.');
             console.error(error);
         } finally {
@@ -79,113 +81,147 @@ export default function ScanScreen() {
     };
 
     return (
-        <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+        <ScrollView style={[styles.container, { backgroundColor: colors.background }]} contentContainerStyle={styles.contentContainer}>
             <View style={styles.header}>
-                <Ionicons name="scan-circle" size={32} color={Colors.primary} />
-                <Text style={styles.headerTitle}>AI Plant Doctor</Text>
+                <View style={[styles.headerIcon, { backgroundColor: `${colors.neonPurple}20` }]}>
+                    <Ionicons name="scan-circle" size={28} color={colors.neonPurple} />
+                </View>
+                <View style={styles.headerTextContainer}>
+                    <Text style={[styles.headerTitle, { color: colors.text }]}>AI Plant Doctor</Text>
+                    <Text style={[styles.headerSubtitle, { color: colors.neonPurple }]}>Disease Detection</Text>
+                </View>
             </View>
 
-            <View style={styles.card}>
-                <View style={styles.imageContainer}>
-                    {image ? (
-                        <Image source={{ uri: image }} style={styles.image} />
-                    ) : (
-                        <View style={styles.placeholder}>
-                            <Ionicons name="leaf-outline" size={64} color={Colors.textSecondary} />
-                            <Text style={styles.placeholderText}>No image selected</Text>
-                        </View>
+            <View style={[styles.card, { backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.neonPurple + '40' }]}>
+                <LinearGradient colors={['rgba(255, 255, 255, 0.05)', 'rgba(255, 255, 255, 0.02)']} style={styles.cardGradient}>
+                    <View style={[styles.imageContainer, { borderColor: image ? colors.neonPurple : colors.glassBorder, backgroundColor: colors.glassLight }]}>
+                        {image ? (
+                            <Image source={{ uri: image }} style={styles.image} />
+                        ) : (
+                            <View style={styles.placeholder}>
+                                <Ionicons name="leaf-outline" size={64} color={colors.neonPurple + '60'} />
+                                <Text style={[styles.placeholderText, { color: colors.textSecondary }]}>No image selected</Text>
+                            </View>
+                        )}
+                    </View>
+
+                    <View style={styles.buttonContainer}>
+                        <TouchableOpacity style={styles.actionButton} onPress={takePhoto}>
+                            <LinearGradient
+                                colors={['#00ff88', '#00cc6a']}
+                                style={styles.gradientButton}
+                            >
+                                <Ionicons name="camera" size={24} color="#ffffff" />
+                                <Text style={styles.buttonText}>Camera</Text>
+                            </LinearGradient>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity style={styles.actionButton} onPress={pickImage}>
+                            <LinearGradient
+                                colors={['#0088ff', '#0066cc']}
+                                style={styles.gradientButton}
+                            >
+                                <Ionicons name="images" size={24} color="#ffffff" />
+                                <Text style={styles.buttonText}>Gallery</Text>
+                            </LinearGradient>
+                        </TouchableOpacity>
+                    </View>
+
+                    {image && !result && (
+                        <TouchableOpacity
+                            style={[styles.analyzeButton, loading && styles.disabledButton]}
+                            onPress={handleAnalyze}
+                            disabled={loading}
+                        >
+                            <LinearGradient
+                                colors={['#aa00ff', '#8800cc']}
+                                start={{ x: 0, y: 0 }}
+                                end={{ x: 1, y: 1 }}
+                                style={styles.gradientButton}
+                            >
+                                {loading ? (
+                                    <ActivityIndicator color="#ffffff" />
+                                ) : (
+                                    <>
+                                        <Ionicons name="analytics" size={24} color="#ffffff" />
+                                        <Text style={styles.buttonText}>Analyze Plant</Text>
+                                    </>
+                                )}
+                            </LinearGradient>
+                        </TouchableOpacity>
                     )}
-                </View>
-
-                <View style={styles.buttonContainer}>
-                    <TouchableOpacity style={styles.actionButton} onPress={takePhoto}>
-                        <LinearGradient
-                            colors={Gradients.primary}
-                            style={styles.gradientButton}
+                    {!image && (
+                        <TouchableOpacity
+                            style={[styles.analyzeButton, loading && styles.disabledButton]}
+                            onPress={handleAnalyzeSample}
+                            disabled={loading}
                         >
-                            <Ionicons name="camera" size={24} color={Colors.white} />
-                            <Text style={styles.buttonText}>Camera</Text>
-                        </LinearGradient>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={styles.actionButton} onPress={pickImage}>
-                        <LinearGradient
-                            colors={Gradients.secondary}
-                            style={styles.gradientButton}
-                        >
-                            <Ionicons name="images" size={24} color={Colors.white} />
-                            <Text style={styles.buttonText}>Gallery</Text>
-                        </LinearGradient>
-                    </TouchableOpacity>
-                </View>
-
-                {image && !result && (
-                    <TouchableOpacity
-                        style={[styles.analyzeButton, loading && styles.disabledButton]}
-                        onPress={handleAnalyze}
-                        disabled={loading}
-                    >
-                        <LinearGradient
-                            colors={['#8E2DE2', '#4A00E0']}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 1 }}
-                            style={styles.gradientButton}
-                        >
-                            {loading ? (
-                                <ActivityIndicator color={Colors.white} />
-                            ) : (
-                                <>
-                                    <Ionicons name="analytics" size={24} color={Colors.white} />
-                                    <Text style={styles.buttonText}>Analyze Plant</Text>
-                                </>
-                            )}
-                        </LinearGradient>
-                    </TouchableOpacity>
-                )}
-                {/* Try sample button for web testing */}
-                {!image && (
-                    <TouchableOpacity
-                        style={[styles.analyzeButton, loading && styles.disabledButton]}
-                        onPress={handleAnalyzeSample}
-                        disabled={loading}
-                    >
-                        <LinearGradient
-                            colors={['#00A3FF', '#0077CC']}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 1 }}
-                            style={styles.gradientButton}
-                        >
-                            {loading ? (
-                                <ActivityIndicator color={Colors.white} />
-                            ) : (
-                                <>
-                                    <Ionicons name="color-filter" size={24} color={Colors.white} />
-                                    <Text style={styles.buttonText}>Try Sample</Text>
-                                </>
-                            )}
-                        </LinearGradient>
-                    </TouchableOpacity>
-                )}
+                            <LinearGradient
+                                colors={['#00ffcc', '#00aa88']}
+                                start={{ x: 0, y: 0 }}
+                                end={{ x: 1, y: 1 }}
+                                style={styles.gradientButton}
+                            >
+                                {loading ? (
+                                    <ActivityIndicator color="#ffffff" />
+                                ) : (
+                                    <>
+                                        <Ionicons name="color-filter" size={24} color="#ffffff" />
+                                        <Text style={styles.buttonText}>Try Sample</Text>
+                                    </>
+                                )}
+                            </LinearGradient>
+                        </TouchableOpacity>
+                    )}
+                </LinearGradient>
             </View>
 
             {result && (
-                <View style={styles.resultCard}>
-                    <View style={[styles.resultHeader, { backgroundColor: result.healthy ? Colors.success : Colors.danger }]}>
-                        <Ionicons name={result.healthy ? "checkmark-circle" : "alert-circle"} size={32} color={Colors.white} />
-                        <Text style={styles.resultTitle}>
+                <View style={[
+                    styles.resultCard, 
+                    { 
+                        backgroundColor: colors.glass,
+                        borderWidth: 2,
+                        borderColor: result.healthy ? colors.healthy : colors.critical,
+                    }
+                ]}>
+                    <LinearGradient
+                        colors={result.healthy ? ['#00ff8820', '#00cc6a10'] : ['#ff004430', '#cc003320']}
+                        style={styles.resultGradient}
+                    >
+                        <View style={[styles.resultIconContainer, { backgroundColor: result.healthy ? `${colors.healthy}30` : `${colors.critical}30` }]}>
+                            <Ionicons 
+                                name={result.healthy ? "checkmark-circle" : "alert-circle"} 
+                                size={48} 
+                                color={result.healthy ? colors.healthy : colors.critical} 
+                            />
+                        </View>
+                        <Text style={[styles.resultTitle, { color: result.healthy ? colors.healthy : colors.critical }]}>
                             {result.healthy ? "Healthy Plant" : "Disease Detected"}
                         </Text>
-                    </View>
 
-                    <View style={styles.resultContent}>
-                        <Text style={styles.diseaseName}>{result.label}</Text>
-                        <Text style={styles.confidence}>Confidence: {(result.confidence * 100).toFixed(1)}%</Text>
+                        <View style={styles.resultContent}>
+                            <Text style={[styles.diseaseName, { color: colors.text }]}>{result.label}</Text>
+                            <View style={styles.confidenceBar}>
+                                <View style={[styles.confidenceBarBg, { backgroundColor: colors.glassLight }]}>
+                                    <View style={[styles.confidenceBarFill, { 
+                                        width: `${result.confidence * 100}%`,
+                                        backgroundColor: result.healthy ? colors.healthy : colors.critical,
+                                    }]} />
+                                </View>
+                                <Text style={[styles.confidence, { color: colors.textSecondary }]}>
+                                    {(result.confidence * 100).toFixed(1)}% Confidence
+                                </Text>
+                            </View>
 
-                        <View style={styles.divider} />
+                            <View style={[styles.divider, { backgroundColor: colors.glassBorder }]} />
 
-                        <Text style={styles.sectionTitle}>Recommendation:</Text>
-                        <Text style={styles.recommendation}>{result.recommendation}</Text>
-                    </View>
+                            <View style={[styles.recommendationSection, { backgroundColor: colors.glassLight, borderColor: colors.glassBorder }]}>
+                                <Text style={[styles.sectionTitle, { color: colors.neonPurple }]}>Recommendation</Text>
+                                <Text style={[styles.recommendation, { color: colors.textSecondary }]}>{result.recommendation}</Text>
+                            </View>
+                        </View>
+                    </LinearGradient>
                 </View>
             )}
         </ScrollView>
@@ -195,40 +231,57 @@ export default function ScanScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background,
     },
     contentContainer: {
         padding: Spacing.md,
+        paddingBottom: Spacing.xxl,
     },
     header: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: Spacing.lg,
+        marginBottom: Spacing.xl,
+        paddingTop: Spacing.sm,
+    },
+    headerIcon: {
+        width: 56,
+        height: 56,
+        borderRadius: BorderRadius.lg,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: Spacing.md,
+    },
+    headerTextContainer: {
+        flex: 1,
     },
     headerTitle: {
-        fontSize: FontSizes.xxl,
+        fontSize: FontSizes.xxl + 4,
         fontWeight: FontWeights.bold,
-        color: Colors.text,
-        marginLeft: Spacing.md,
+        letterSpacing: -0.5,
+    },
+    headerSubtitle: {
+        fontSize: FontSizes.sm,
+        fontWeight: FontWeights.medium,
+        marginTop: 2,
+        textTransform: 'uppercase',
+        letterSpacing: 1,
     },
     card: {
-        backgroundColor: Colors.cardBackground,
         borderRadius: BorderRadius.xl,
-        padding: Spacing.lg,
-        ...Shadows.md,
+        overflow: 'hidden',
         marginBottom: Spacing.lg,
+    },
+    cardGradient: {
+        padding: Spacing.lg,
     },
     imageContainer: {
         width: '100%',
         height: 300,
-        backgroundColor: Colors.background,
         borderRadius: BorderRadius.lg,
         overflow: 'hidden',
         marginBottom: Spacing.lg,
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 2,
-        borderColor: Colors.border,
         borderStyle: 'dashed',
     },
     image: {
@@ -240,9 +293,9 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     placeholderText: {
-        marginTop: Spacing.sm,
-        color: Colors.textSecondary,
+        marginTop: Spacing.md,
         fontSize: FontSizes.md,
+        fontWeight: FontWeights.medium,
     },
     buttonContainer: {
         flexDirection: 'row',
@@ -261,7 +314,7 @@ const styles = StyleSheet.create({
         marginTop: Spacing.sm,
     },
     disabledButton: {
-        opacity: 0.7,
+        opacity: 0.6,
     },
     gradientButton: {
         flexDirection: 'row',
@@ -271,55 +324,81 @@ const styles = StyleSheet.create({
         gap: Spacing.sm,
     },
     buttonText: {
-        color: Colors.white,
+        color: '#ffffff',
         fontSize: FontSizes.md,
         fontWeight: FontWeights.bold,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
     },
     resultCard: {
-        backgroundColor: Colors.cardBackground,
         borderRadius: BorderRadius.xl,
         overflow: 'hidden',
         ...Shadows.lg,
     },
-    resultHeader: {
-        padding: Spacing.lg,
-        flexDirection: 'row',
+    resultGradient: {
+        padding: Spacing.xl,
         alignItems: 'center',
-        gap: Spacing.md,
+    },
+    resultIconContainer: {
+        width: 96,
+        height: 96,
+        borderRadius: BorderRadius.full,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: Spacing.lg,
     },
     resultTitle: {
-        color: Colors.white,
-        fontSize: FontSizes.xl,
-        fontWeight: FontWeights.bold,
-    },
-    resultContent: {
-        padding: Spacing.lg,
-    },
-    diseaseName: {
         fontSize: FontSizes.xxl,
         fontWeight: FontWeights.bold,
-        color: Colors.text,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+        marginBottom: Spacing.xl,
+    },
+    resultContent: {
+        width: '100%',
+    },
+    diseaseName: {
+        fontSize: FontSizes.xl,
+        fontWeight: FontWeights.bold,
+        marginBottom: Spacing.md,
+        textAlign: 'center',
+    },
+    confidenceBar: {
+        marginBottom: Spacing.lg,
+    },
+    confidenceBarBg: {
+        height: 8,
+        borderRadius: BorderRadius.full,
+        overflow: 'hidden',
         marginBottom: Spacing.xs,
     },
+    confidenceBarFill: {
+        height: '100%',
+        borderRadius: BorderRadius.full,
+    },
     confidence: {
-        fontSize: FontSizes.md,
-        color: Colors.textSecondary,
-        marginBottom: Spacing.lg,
+        fontSize: FontSizes.sm,
+        textAlign: 'center',
+        fontWeight: FontWeights.semibold,
     },
     divider: {
         height: 1,
-        backgroundColor: Colors.border,
         marginBottom: Spacing.lg,
     },
+    recommendationSection: {
+        padding: Spacing.md,
+        borderRadius: BorderRadius.lg,
+        borderWidth: 1,
+    },
     sectionTitle: {
-        fontSize: FontSizes.lg,
+        fontSize: FontSizes.md,
         fontWeight: FontWeights.bold,
-        color: Colors.text,
         marginBottom: Spacing.sm,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
     },
     recommendation: {
-        fontSize: FontSizes.md,
-        color: Colors.textSecondary,
-        lineHeight: 24,
+        fontSize: FontSizes.sm,
+        lineHeight: 22,
     },
 });

@@ -2,6 +2,7 @@ import { Stack, useRouter, usePathname } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, ActivityIndicator, TouchableOpacity, Modal, Text, TextInput, Platform } from 'react-native';
 import { Colors } from '../constants/theme';
+import { ThemeProvider } from '../constants/themeContext';
 import { getToken, getPinLength, registerDeviceToken } from '../services/auth';
 
 export default function RootLayout() {
@@ -168,7 +169,7 @@ export default function RootLayout() {
     }
 
     return (
-        <>
+        <ThemeProvider>
             <Stack
                 screenOptions={{
                     headerStyle: { backgroundColor: Colors.background },
@@ -282,6 +283,6 @@ export default function RootLayout() {
                     </View>
                 </Modal>
             )}
-        </>
+        </ThemeProvider>
     );
 }

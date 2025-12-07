@@ -76,6 +76,24 @@ export default function TabLayout() {
                     ),
                 }}
             />
+            <Tabs.Screen
+                name="camera"
+                options={{
+                    title: 'Camera',
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons name="videocam" size={size} color={color} />
+                    ),
+                }}
+            />
+            <Tabs.Screen
+                name="assistant"
+                options={{
+                    title: 'Assistant',
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons name="chatbubbles" size={size} color={color} />
+                    ),
+                }}
+            />
         </Tabs>
     );
 }

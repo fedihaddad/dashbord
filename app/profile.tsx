@@ -180,14 +180,17 @@ export default function ProfileScreen() {
         <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 40 }}>
             {/* Header Section */}
             <View style={styles.header}>
-                <Text style={styles.headerTitle}>My Account</Text>
-                <Text style={styles.headerSubtitle}>
-                    Manage your personal information
-                </Text>
+                <View style={[styles.headerIconBg, { backgroundColor: `${Colors.neonPink}20` }]}>
+                    <Text style={[styles.headerIcon, { color: Colors.neonPink }]}>👤</Text>
+                </View>
+                <View style={styles.headerText}>
+                    <Text style={styles.headerTitle}>My Account</Text>
+                    <Text style={styles.headerSubtitle}>Settings & Security</Text>
+                </View>
             </View>
 
             {/* Integrations Card */}
-            <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.neonCyan + '40' }]}>
                 <Text style={styles.sectionTitle}>Integrations</Text>
                 <Text style={styles.label}>Discord Control Webhook</Text>
                 <TextInput value={webhook} onChangeText={setWebhook} placeholder="https://discord.com/api/webhooks/..." style={styles.input} autoCapitalize="none" />
@@ -218,8 +221,8 @@ export default function ProfileScreen() {
 
             {/* Avatar Card */}
             <View style={styles.avatarCard}>
-                <View style={styles.avatarCircle}>
-                    <Text style={styles.avatarText}>
+                <View style={[styles.avatarCircle, { borderColor: Colors.neonGreen, backgroundColor: `${Colors.neonGreen}20` }]}>
+                    <Text style={[styles.avatarText, { color: Colors.neonGreen }]}>
                         {(user?.name || 'U').slice(0, 1).toUpperCase()}
                     </Text>
                 </View>
@@ -228,7 +231,7 @@ export default function ProfileScreen() {
             </View>
 
             {/* Information Card */}
-            <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder }]}>
                 <Text style={styles.sectionTitle}>Account Information</Text>
 
                 <View style={styles.rowItem}>
@@ -245,7 +248,7 @@ export default function ProfileScreen() {
             </View>
 
             {/* Settings Card */}
-            <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.neonPurple + '40' }]}>
                 <Text style={styles.sectionTitle}>Security</Text>
 
                 <View style={styles.rowBetween}>
@@ -371,39 +374,56 @@ const styles = StyleSheet.create({
     },
 
     header: {
+        flexDirection: 'row',
+        alignItems: 'center',
         marginTop: 10,
-        marginBottom: 20,
+        marginBottom: 24,
+    },
+    headerIconBg: {
+        width: 56,
+        height: 56,
+        borderRadius: BorderRadius.lg,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: Spacing.md,
+    },
+    headerIcon: {
+        fontSize: 28,
+    },
+    headerText: {
+        flex: 1,
     },
     headerTitle: {
         fontSize: 28,
         fontWeight: '700',
         color: Colors.text,
+        letterSpacing: -0.5,
     },
     headerSubtitle: {
-        marginTop: 4,
-        color: Colors.textSecondary,
-        fontSize: 14,
+        marginTop: 2,
+        color: Colors.neonPink,
+        fontSize: 12,
+        fontWeight: '600',
+        textTransform: 'uppercase',
+        letterSpacing: 1,
     },
 
     avatarCard: {
         alignItems: 'center',
-        marginBottom: 25,
+        marginBottom: 28,
     },
     avatarCircle: {
-        width: 110,
-        height: 110,
-        borderRadius: 55,
-        backgroundColor: Colors.surface,
+        width: 120,
+        height: 120,
+        borderRadius: 60,
         justifyContent: 'center',
         alignItems: 'center',
-        borderWidth: 2,
-        borderColor: 'rgba(255,255,255,0.09)',
-        ...Shadows.md,
+        borderWidth: 3,
+        ...Shadows.neonGreen,
     },
     avatarText: {
-        fontSize: 44,
+        fontSize: 48,
         fontWeight: 'bold',
-        color: Colors.text,
     },
     name: {
         fontSize: 22,
@@ -418,7 +438,6 @@ const styles = StyleSheet.create({
 
     card: {
         width: '100%',
-        backgroundColor: Colors.cardBackground,
         borderRadius: BorderRadius.xl,
         padding: Spacing.lg,
         marginBottom: Spacing.lg,
@@ -429,7 +448,9 @@ const styles = StyleSheet.create({
         fontSize: FontSizes.lg,
         fontWeight: '700',
         marginBottom: 12,
-        color: Colors.text,
+        color: Colors.neonCyan,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
     },
 
     rowItem: {
@@ -468,21 +489,25 @@ const styles = StyleSheet.create({
 
     logoutButton: {
         marginTop: 8,
-        backgroundColor: Colors.danger,
+        backgroundColor: Colors.critical,
         paddingVertical: 16,
-        borderRadius: BorderRadius.lg,
+        borderRadius: BorderRadius.xl,
         alignItems: 'center',
-        ...Shadows.md,
+        borderWidth: 1.5,
+        borderColor: Colors.critical,
+        ...Shadows.neonPink,
     },
     logoutText: {
         color: Colors.white,
         fontSize: 16,
-        fontWeight: '600',
+        fontWeight: '700',
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
     },
     pinBtn: { flex: 1, paddingVertical: 12, paddingHorizontal: 14, borderRadius: BorderRadius.md, backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center' },
     pinBtnText: { color: Colors.text, fontWeight: '700' },
-    modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: Spacing.md },
-    modalCard: { backgroundColor: Colors.cardBackground, borderRadius: BorderRadius.xl, padding: Spacing.lg },
+    modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'center', padding: Spacing.md },
+    modalCard: { backgroundColor: Colors.glass, borderRadius: BorderRadius.xl, padding: Spacing.lg, borderWidth: 1, borderColor: Colors.glassBorder },
     input: { backgroundColor: Colors.background, borderRadius: BorderRadius.sm, padding: Spacing.sm, color: Colors.text, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)', marginTop: 6 },
     modalButton: { flex: 1, padding: 12, borderRadius: BorderRadius.lg, backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center' },
     modalButtonText: { color: Colors.text, fontWeight: '700' }

@@ -6,13 +6,15 @@ import WaterPumpControl from '../../components/WaterPumpControl';
 import { getPumpStatus, controlPump, getSensorData, schedulePump } from '../../services/api';
 import { getWeatherForecast } from '../../services/weather';
 import { shouldAllowWatering } from '../../services/automation';
-import { Colors, Gradients, Spacing, BorderRadius, FontSizes, FontWeights } from '../../constants/theme';
+import { useTheme } from '../../constants/themeContext';
+import { Spacing, BorderRadius, FontSizes, FontWeights } from '../../constants/theme';
 import type { PumpStatus, SensorData, WeatherForecast, AutomationDecision } from '../../types';
 import { logout } from '../../services/auth';
 import { useRouter } from 'expo-router';
 
 export default function ControlScreen() {
     const router = useRouter();
+    const { colors } = useTheme();
     const [pumpStatus, setPumpStatus] = useState<PumpStatus | null>(null);
     const [automation, setAutomation] = useState<AutomationDecision | null>(null);
     const [refreshing, setRefreshing] = useState(false);
@@ -76,49 +78,69 @@ export default function ControlScreen() {
 
     if (loading || !pumpStatus || !automation) {
         return (
-            <View style={styles.loadingContainer}>
-                <Ionicons name="water" size={64} color={Colors.primary} />
-                <Text style={styles.loadingText}>Loading pump status...</Text>
+            <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
+                <View style={[styles.loadingIcon, { backgroundColor: `${colors.neonBlue}20` }]}>
+                    <Ionicons name="water" size={64} color={colors.neonBlue} />
+                </View>
+                <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading pump status...</Text>
             </View>
         );
     }
 
+    const statusColor = automation.canWater ? colors.healthy : colors.warning;
+
     return (
         <ScrollView
-            style={styles.container}
+            style={[styles.container, { backgroundColor: colors.background }]}
             contentContainerStyle={styles.contentContainer}
             refreshControl={
                 <RefreshControl
                     refreshing={refreshing}
                     onRefresh={onRefresh}
-                    tintColor={Colors.primary}
+                    tintColor={colors.neonGreen}
                 />
             }
         >
             {/* Header */}
-            <View style={[styles.header, { justifyContent: 'space-between' }]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Ionicons name="water" size={32} color={Colors.primary} />
-                    <Text style={styles.headerTitle}>Water Pump Control</Text>
+            <View style={styles.header}>
+                <View style={[styles.headerIcon, { backgroundColor: `${colors.neonBlue}20` }]}>
+                    <Ionicons name="water" size={28} color={colors.neonBlue} />
                 </View>
-                {/* Profile button intentionally removed here so it's only available on Dashboard */}
+                <View style={styles.headerTextContainer}>
+                    <Text style={[styles.headerTitle, { color: colors.text }]}>Pump Control</Text>
+                    <Text style={[styles.headerSubtitle, { color: colors.neonBlue }]}>System Management</Text>
+                </View>
             </View>
 
             {/* Automation Status */}
             <View
-                style={[styles.automationCard, { backgroundColor: automation.canWater ? Colors.success : Colors.warning }]}
+                style={[
+                    styles.automationCard, 
+                    { 
+                        backgroundColor: colors.glass,
+                        borderWidth: 1.5,
+                        borderColor: statusColor,
+                    }
+                ]}
             >
-                <Ionicons
-                    name={automation.canWater ? 'checkmark-circle' : 'alert-circle'}
-                    size={24}
-                    color={Colors.white}
-                />
-                <View style={styles.automationTextContainer}>
-                    <Text style={styles.automationTitle}>
-                        {automation.canWater ? 'Safe to Water' : 'Watering Not Recommended'}
-                    </Text>
-                    <Text style={styles.automationReason}>{automation.reason}</Text>
-                </View>
+                <LinearGradient
+                    colors={['rgba(255, 255, 255, 0.05)', 'rgba(255, 255, 255, 0.02)']}
+                    style={styles.automationGradient}
+                >
+                    <View style={[styles.automationIconContainer, { backgroundColor: `${statusColor}30` }]}>
+                        <Ionicons
+                            name={automation.canWater ? 'checkmark-circle' : 'alert-circle'}
+                            size={32}
+                            color={statusColor}
+                        />
+                    </View>
+                    <View style={styles.automationTextContainer}>
+                        <Text style={[styles.automationTitle, { color: statusColor }]}>
+                            {automation.canWater ? 'Safe to Irrigate' : 'Hold Irrigation'}
+                        </Text>
+                        <Text style={[styles.automationReason, { color: colors.textSecondary }]}>{automation.reason}</Text>
+                    </View>
+                </LinearGradient>
             </View>
 
             {/* Pump Control */}
@@ -128,32 +150,37 @@ export default function ControlScreen() {
             />
 
             {/* Scheduling Controls */}
-            <View style={{ marginTop: Spacing.lg, backgroundColor: Colors.cardBackground, padding: Spacing.lg, borderRadius: BorderRadius.md }}>
-                <Text style={{ color: Colors.text, fontWeight: '700', marginBottom: Spacing.sm }}>Schedule Pump</Text>
-                <Text style={{ color: Colors.textSecondary, marginBottom: Spacing.xs }}>Start time (HH:MM)</Text>
+            <View style={[styles.scheduleCard, { backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.neonCyan + '40' }]}>
+                <View style={styles.scheduleSectionHeader}>
+                    <View style={[styles.scheduleIcon, { backgroundColor: `${colors.neonCyan}20` }]}>
+                        <Ionicons name="calendar" size={20} color={colors.neonCyan} />
+                    </View>
+                    <Text style={[styles.scheduleTitle, { color: colors.neonCyan }]}>Schedule Irrigation</Text>
+                </View>
+                <Text style={{ color: colors.textSecondary, marginBottom: Spacing.xs }}>Start time (HH:MM)</Text>
                 <TextInput
-                    style={{ backgroundColor: Colors.background, padding: Spacing.sm, borderRadius: BorderRadius.sm, color: Colors.text, borderWidth: 1, borderColor: Colors.surface }}
+                    style={{ backgroundColor: colors.backgroundSecondary, padding: Spacing.sm, borderRadius: BorderRadius.sm, color: colors.text, borderWidth: 1, borderColor: colors.glassBorder }}
                     placeholder="07:30"
-                    placeholderTextColor={Colors.textSecondary}
+                    placeholderTextColor={colors.textSecondary}
                     value={startTime}
                     onChangeText={setStartTime}
                 />
 
-                <Text style={{ color: Colors.textSecondary, marginTop: Spacing.sm }}>Duration (minutes)</Text>
+                <Text style={{ color: colors.textSecondary, marginTop: Spacing.sm }}>Duration (minutes)</Text>
                 <TextInput
-                    style={{ backgroundColor: Colors.background, padding: Spacing.sm, borderRadius: BorderRadius.sm, color: Colors.text, borderWidth: 1, borderColor: Colors.surface }}
+                    style={{ backgroundColor: colors.backgroundSecondary, padding: Spacing.sm, borderRadius: BorderRadius.sm, color: colors.text, borderWidth: 1, borderColor: colors.glassBorder }}
                     placeholder="5"
-                    placeholderTextColor={Colors.textSecondary}
+                    placeholderTextColor={colors.textSecondary}
                     keyboardType="numeric"
                     value={durationMinutes != null ? String(durationMinutes) : ''}
                     onChangeText={(t) => setDurationMinutes(t ? parseInt(t, 10) : null)}
                 />
 
-                <Text style={{ color: Colors.textSecondary, marginTop: Spacing.sm }}>Repeat count (optional)</Text>
+                <Text style={{ color: colors.textSecondary, marginTop: Spacing.sm }}>Repeat count (optional)</Text>
                 <TextInput
-                    style={{ backgroundColor: Colors.background, padding: Spacing.sm, borderRadius: BorderRadius.sm, color: Colors.text, borderWidth: 1, borderColor: Colors.surface }}
+                    style={{ backgroundColor: colors.backgroundSecondary, padding: Spacing.sm, borderRadius: BorderRadius.sm, color: colors.text, borderWidth: 1, borderColor: colors.glassBorder }}
                     placeholder="1"
-                    placeholderTextColor={Colors.textSecondary}
+                    placeholderTextColor={colors.textSecondary}
                     keyboardType="numeric"
                     value={repeatCount != null ? String(repeatCount) : ''}
                     onChangeText={(t) => setRepeatCount(t ? parseInt(t, 10) : null)}
@@ -186,37 +213,37 @@ export default function ControlScreen() {
                                 setScheduling(false);
                             }
                         }}
-                        style={{ backgroundColor: Colors.primary, padding: Spacing.md, borderRadius: BorderRadius.lg, alignItems: 'center' }}
+                        style={{ backgroundColor: colors.primary, padding: Spacing.md, borderRadius: BorderRadius.lg, alignItems: 'center' }}
                         disabled={scheduling}
                     >
-                        {scheduling ? <Ionicons name="hourglass" size={20} color={Colors.white} /> : <Text style={{ color: Colors.white, fontWeight: '700' }}>Schedule Pump</Text>}
+                        {scheduling ? <Ionicons name="hourglass" size={20} color={colors.white} /> : <Text style={{ color: colors.white, fontWeight: '700' }}>Schedule Pump</Text>}
                     </TouchableOpacity>
                 </View>
             </View>
 
             {/* Pump Statistics */}
             <View style={styles.statsContainer}>
-                <View style={styles.statCard}>
-                    <Ionicons name="time-outline" size={24} color={Colors.primary} />
-                    <Text style={styles.statLabel}>Total Runtime</Text>
-                    <Text style={styles.statValue}>{pumpStatus.totalRuntime} min</Text>
+                <View style={[styles.statCard, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}>
+                    <Ionicons name="time-outline" size={24} color={colors.primary} />
+                    <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Total Runtime</Text>
+                    <Text style={[styles.statValue, { color: colors.neonGreen }]}>{pumpStatus.totalRuntime} min</Text>
                 </View>
 
                 {pumpStatus.lastStarted && (
-                    <View style={styles.statCard}>
-                        <Ionicons name="play-circle-outline" size={24} color={Colors.success} />
-                        <Text style={styles.statLabel}>Last Started</Text>
-                        <Text style={styles.statValue}>
+                    <View style={[styles.statCard, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}>
+                        <Ionicons name="play-circle-outline" size={24} color={colors.healthy} />
+                        <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Last Started</Text>
+                        <Text style={[styles.statValue, { color: colors.neonGreen }]}>
                             {new Date(pumpStatus.lastStarted).toLocaleTimeString()}
                         </Text>
                     </View>
                 )}
 
                 {pumpStatus.lastStopped && (
-                    <View style={styles.statCard}>
-                        <Ionicons name="stop-circle-outline" size={24} color={Colors.danger} />
-                        <Text style={styles.statLabel}>Last Stopped</Text>
-                        <Text style={styles.statValue}>
+                    <View style={[styles.statCard, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}>
+                        <Ionicons name="stop-circle-outline" size={24} color={colors.critical} />
+                        <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Last Stopped</Text>
+                        <Text style={[styles.statValue, { color: colors.neonGreen }]}>
                             {new Date(pumpStatus.lastStopped).toLocaleTimeString()}
                         </Text>
                     </View>
@@ -229,73 +256,133 @@ export default function ControlScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background,
     },
     contentContainer: {
         padding: Spacing.md,
+        paddingBottom: Spacing.xxl,
     },
     loadingContainer: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: Colors.background,
+    },
+    loadingIcon: {
+        width: 120,
+        height: 120,
+        borderRadius: BorderRadius.full,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: Spacing.lg,
     },
     loadingText: {
         fontSize: FontSizes.lg,
-        color: Colors.textSecondary,
-        marginTop: Spacing.md,
+        fontWeight: FontWeights.medium,
     },
     header: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: Spacing.lg,
+        marginBottom: Spacing.xl,
+        paddingTop: Spacing.sm,
+    },
+    headerIcon: {
+        width: 56,
+        height: 56,
+        borderRadius: BorderRadius.lg,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: Spacing.md,
+    },
+    headerTextContainer: {
+        flex: 1,
     },
     headerTitle: {
-        fontSize: FontSizes.xxl,
+        fontSize: FontSizes.xxl + 4,
         fontWeight: FontWeights.bold,
-        color: Colors.text,
-        marginLeft: Spacing.md,
+        letterSpacing: -0.5,
+    },
+    headerSubtitle: {
+        fontSize: FontSizes.sm,
+        fontWeight: FontWeights.medium,
+        marginTop: 2,
+        textTransform: 'uppercase',
+        letterSpacing: 1,
     },
     automationCard: {
+        borderRadius: BorderRadius.xl,
+        marginBottom: Spacing.xl,
+        overflow: 'hidden',
+    },
+    automationGradient: {
         flexDirection: 'row',
         padding: Spacing.lg,
-        borderRadius: BorderRadius.lg,
-        marginBottom: Spacing.lg,
+        alignItems: 'center',
+    },
+    automationIconContainer: {
+        width: 56,
+        height: 56,
+        borderRadius: BorderRadius.full,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: Spacing.md,
     },
     automationTextContainer: {
         flex: 1,
-        marginLeft: Spacing.md,
     },
     automationTitle: {
         fontSize: FontSizes.lg,
         fontWeight: FontWeights.bold,
-        color: Colors.white,
         marginBottom: Spacing.xs,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
     },
     automationReason: {
         fontSize: FontSizes.sm,
-        color: Colors.white,
-        opacity: 0.9,
+        lineHeight: 20,
     },
-    statsContainer: {
+    scheduleCard: {
         marginTop: Spacing.lg,
-    },
-    statCard: {
-        backgroundColor: Colors.cardBackground,
         padding: Spacing.lg,
+        borderRadius: BorderRadius.xl,
+        overflow: 'hidden',
+    },
+    scheduleSectionHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: Spacing.lg,
+    },
+    scheduleIcon: {
+        width: 36,
+        height: 36,
         borderRadius: BorderRadius.md,
         alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: Spacing.sm,
+    },
+    scheduleTitle: {
+        fontWeight: '700',
+        fontSize: FontSizes.md,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+    },
+    statsContainer: {
+        marginTop: Spacing.xl,
+    },
+    statCard: {
+        padding: Spacing.lg,
+        borderRadius: BorderRadius.xl,
+        alignItems: 'center',
         marginBottom: Spacing.md,
+        borderWidth: 1,
     },
     statLabel: {
         fontSize: FontSizes.sm,
-        color: Colors.textSecondary,
         marginTop: Spacing.sm,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
     },
     statValue: {
-        fontSize: FontSizes.lg,
+        fontSize: FontSizes.xl,
         fontWeight: FontWeights.bold,
-        color: Colors.text,
         marginTop: Spacing.xs,
     },
 });

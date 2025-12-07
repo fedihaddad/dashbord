@@ -13,30 +13,42 @@ interface WeatherCardProps {
 
 export default function WeatherCard({ hourlyForecast, rainProbability, recommendation }: WeatherCardProps) {
     const getRecommendationColor = () => {
-        if (rainProbability > 70) return Colors.danger;
+        if (rainProbability > 70) return Colors.critical;
         if (rainProbability > 40) return Colors.warning;
-        return Colors.success;
+        return Colors.healthy;
     };
 
     const formatTime = (date: Date) => {
         return new Date(date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
     };
 
+    const statusColor = getRecommendationColor();
+
     return (
         <View style={styles.container}>
             {/* Recommendation Banner */}
-            <View
-                style={[styles.recommendationBanner, Shadows.md, { backgroundColor: getRecommendationColor() }]}
+            <LinearGradient
+                colors={rainProbability > 50 ? ['#ff004430', '#cc003320'] : ['#00ff8830', '#00cc6a20']}
+                style={[
+                    styles.recommendationBanner, 
+                    { 
+                        borderWidth: 1.5, 
+                        borderColor: statusColor,
+                        backgroundColor: Colors.glass,
+                    }
+                ]}
             >
-                <Ionicons
-                    name={rainProbability > 50 ? 'rainy' : 'checkmark-circle'}
-                    size={24}
-                    color={Colors.white}
-                />
-                <Text style={styles.recommendationText}>
-                    {recommendation === 'wait_for_rain' ? '⚠️ Rain Expected - Don\'t Water' : '✅ Safe to Water'}
+                <View style={[styles.iconCircle, { backgroundColor: `${statusColor}30` }]}>
+                    <Ionicons
+                        name={rainProbability > 50 ? 'rainy' : 'checkmark-circle'}
+                        size={28}
+                        color={statusColor}
+                    />
+                </View>
+                <Text style={[styles.recommendationText, { color: statusColor }]}>
+                    {recommendation === 'wait_for_rain' ? 'Rain Expected - Wait' : 'Safe to Irrigate'}
                 </Text>
-            </View>
+            </LinearGradient>
 
             {/* Hourly Forecast */}
             <ScrollView
@@ -44,31 +56,43 @@ export default function WeatherCard({ hourlyForecast, rainProbability, recommend
                 showsHorizontalScrollIndicator={false}
                 style={styles.forecastScroll}
             >
-                {hourlyForecast.map((hour, index) => (
-                    <LinearGradient
-                        key={index}
-                        colors={[Colors.cardBackground, Colors.surface]}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 0, y: 1 }}
-                        style={[styles.hourCard, Shadows.sm]}
-                    >
-                        <Text style={styles.timeText}>{formatTime(hour.time)}</Text>
+                {hourlyForecast.map((hour, index) => {
+                    const rainColor = hour.rainProbability > 70 ? Colors.critical : hour.rainProbability > 40 ? Colors.warning : Colors.neonCyan;
+                    return (
+                        <View
+                            key={index}
+                            style={[
+                                styles.hourCard, 
+                                { 
+                                    backgroundColor: Colors.glass,
+                                    borderWidth: 1,
+                                    borderColor: hour.rainProbability > 50 ? `${Colors.critical}50` : Colors.glassBorder,
+                                }
+                            ]}
+                        >
+                            <LinearGradient
+                                colors={['rgba(255, 255, 255, 0.03)', 'rgba(255, 255, 255, 0.01)']}
+                                style={styles.hourCardInner}
+                            >
+                                <Text style={styles.timeText}>{formatTime(hour.time)}</Text>
 
-                        <Image
-                            source={{ uri: `https://openweathermap.org/img/wn/${hour.icon}@2x.png` }}
-                            style={styles.weatherIcon}
-                        />
+                                <Image
+                                    source={{ uri: `https://openweathermap.org/img/wn/${hour.icon}@2x.png` }}
+                                    style={styles.weatherIcon}
+                                />
 
-                        <Text style={styles.tempText}>{Math.round(hour.temperature)}°C</Text>
+                                <Text style={styles.tempText}>{Math.round(hour.temperature)}°</Text>
 
-                        <View style={styles.rainContainer}>
-                            <Ionicons name="water" size={16} color={Colors.info} />
-                            <Text style={styles.rainText}>{Math.round(hour.rainProbability)}%</Text>
+                                <View style={[styles.rainContainer, { backgroundColor: `${rainColor}20` }]}>
+                                    <Ionicons name="water" size={14} color={rainColor} />
+                                    <Text style={[styles.rainText, { color: rainColor }]}>{Math.round(hour.rainProbability)}%</Text>
+                                </View>
+
+                                <Text style={styles.conditionText} numberOfLines={1}>{hour.weatherCondition}</Text>
+                            </LinearGradient>
                         </View>
-
-                        <Text style={styles.conditionText}>{hour.weatherCondition}</Text>
-                    </LinearGradient>
-                ))}
+                    );
+                })}
             </ScrollView>
         </View>
     );
@@ -82,56 +106,74 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         padding: Spacing.lg,
-        borderRadius: BorderRadius.lg,
+        borderRadius: BorderRadius.xl,
         marginBottom: Spacing.md,
+        overflow: 'hidden',
+    },
+    iconCircle: {
+        width: 48,
+        height: 48,
+        borderRadius: BorderRadius.full,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: Spacing.md,
     },
     recommendationText: {
-        fontSize: FontSizes.md,
+        fontSize: FontSizes.lg,
         fontWeight: FontWeights.bold,
-        color: Colors.white,
-        marginLeft: Spacing.sm,
         flex: 1,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
     },
     forecastScroll: {
         marginHorizontal: -Spacing.md,
         paddingHorizontal: Spacing.md,
     },
     hourCard: {
-        borderRadius: BorderRadius.md,
-        padding: Spacing.md,
+        borderRadius: BorderRadius.lg,
         marginRight: Spacing.sm,
+        minWidth: 110,
+        overflow: 'hidden',
+    },
+    hourCardInner: {
+        padding: Spacing.md,
         alignItems: 'center',
-        minWidth: 100,
     },
     timeText: {
-        fontSize: FontSizes.sm,
-        fontWeight: FontWeights.medium,
+        fontSize: FontSizes.xs,
+        fontWeight: FontWeights.semibold,
         color: Colors.textSecondary,
-        marginBottom: Spacing.xs,
+        marginBottom: Spacing.sm,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
     },
     weatherIcon: {
-        width: 50,
-        height: 50,
+        width: 56,
+        height: 56,
         marginVertical: Spacing.xs,
     },
     tempText: {
-        fontSize: FontSizes.lg,
+        fontSize: FontSizes.xl,
         fontWeight: FontWeights.bold,
         color: Colors.text,
-        marginBottom: Spacing.xs,
+        marginBottom: Spacing.sm,
     },
     rainContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: Spacing.xs,
+        paddingHorizontal: Spacing.sm,
+        paddingVertical: 4,
+        borderRadius: BorderRadius.full,
+        marginBottom: Spacing.sm,
     },
     rainText: {
-        fontSize: FontSizes.sm,
-        color: Colors.info,
+        fontSize: FontSizes.xs,
+        fontWeight: FontWeights.bold,
         marginLeft: 4,
     },
     conditionText: {
         fontSize: FontSizes.xs,
         color: Colors.textSecondary,
+        textAlign: 'center',
     },
 });

@@ -1,7 +1,10 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
-# Backend folder
-backend/
+# Backend folder - COMMENTED OUT FOR DEPLOYMENT
+# backend/
+
+# Environment secrets (keep .env local, .env.example is tracked)
+.env
 
 # dependencies
 node_modules/

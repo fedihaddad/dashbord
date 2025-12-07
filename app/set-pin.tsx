@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, Platform } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Colors, Spacing, BorderRadius, FontSizes, FontWeights, Shadows } from '../constants/theme';
 import { setPin, setBiometricEnabled } from '../services/auth';
@@ -43,7 +44,10 @@ export default function SetPinScreen() {
 
     return (
         <View style={styles.container}>
-            <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: Colors.glass, borderWidth: 1.5, borderColor: Colors.neonPurple + '60' }]}>
+                <View style={[styles.iconHeader, { backgroundColor: `${Colors.neonPurple}30` }]}>
+                    <Ionicons name="lock-closed" size={36} color={Colors.neonPurple} />
+                </View>
                 <Text style={styles.title}>Set a PIN</Text>
                 <Text style={styles.subtitle}>Choose a 4-6 digit PIN to unlock the app quickly.</Text>
 
@@ -58,12 +62,12 @@ export default function SetPinScreen() {
                 </View>
 
                 <Text style={styles.label}>PIN</Text>
-                <TextInput style={styles.input} value={pin} onChangeText={(v) => setPinValue(v.replace(/[^0-9]/g, ''))} keyboardType="numeric" secureTextEntry maxLength={length} />
+                <TextInput style={styles.input} value={pin} onChangeText={(v) => setPinValue(v.replace(/[^0-9]/g, ''))} keyboardType="numeric" secureTextEntry maxLength={length} placeholderTextColor={Colors.textSecondary + '80'} />
 
                 <Text style={styles.label}>Confirm PIN</Text>
-                <TextInput style={styles.input} value={confirm} onChangeText={(v) => setConfirm(v.replace(/[^0-9]/g, ''))} keyboardType="numeric" secureTextEntry maxLength={length} />
+                <TextInput style={styles.input} value={confirm} onChangeText={(v) => setConfirm(v.replace(/[^0-9]/g, ''))} keyboardType="numeric" secureTextEntry maxLength={length} placeholderTextColor={Colors.textSecondary + '80'} />
 
-                <TouchableOpacity style={[styles.button, loading && { opacity: 0.7 }]} onPress={handleSet} disabled={loading}>
+                <TouchableOpacity style={[styles.button, loading && { opacity: 0.6 }]} onPress={handleSet} disabled={loading}>
                     <Text style={styles.buttonText}>{loading ? 'Saving...' : 'Save PIN'}</Text>
                 </TouchableOpacity>
             </View>
@@ -73,7 +77,19 @@ export default function SetPinScreen() {
 
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: Colors.background, justifyContent: 'center', padding: Spacing.md },
-    card: { backgroundColor: Colors.cardBackground, borderRadius: BorderRadius.xl, padding: Spacing.lg, ...Shadows.md },
+    card: { 
+        backgroundColor: Colors.cardBackground, 
+        borderRadius: BorderRadius.xl, 
+        padding: Spacing.lg,
+        ...Platform.select({
+            web: {
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.23)',
+            },
+            default: {
+                ...Shadows.md,
+            },
+        }),
+    },
     title: { fontSize: FontSizes.xxl, fontWeight: FontWeights.bold, color: Colors.text, marginBottom: Spacing.sm },
     subtitle: { color: Colors.textSecondary, marginBottom: Spacing.md },
     label: { color: Colors.textSecondary, marginTop: Spacing.sm },

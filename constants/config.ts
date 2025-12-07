@@ -8,10 +8,10 @@ export const API_CONFIG = {
     //  - iOS simulator / web: 'http://localhost:3000/api'
     //  - Android emulator (AVD): 'http://10.0.2.2:3000/api'
     //  - Physical device on same LAN: 'http://192.168.1.42:3000/api'
-    // Local development default (use EXPO_PUBLIC_API_URL to override)
-    // Production Render backend (commented out for local testing)
-    // BASE_URL: process.env.EXPO_PUBLIC_API_URL || 'https://backendmobile-hgb1.onrender.com/api',
-    BASE_URL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api',
+    // Backend URL - configured via .env file
+    // Development: http://192.168.100.181:3000/api (your local network)
+    // Production: https://smart-irrigation-backend.onrender.com/api (deployed)
+    BASE_URL: process.env.EXPO_PUBLIC_API_URL || 'http://192.168.100.181:3000/api',
 
     // Endpoints
     ENDPOINTS: {
